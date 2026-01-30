@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Tracker</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiQnVkZ2V0IFRyYWNrZXIiLCJzaG9ydF9uYW1lIjoiQnVkZ2V0Iiwic3RhcnRfdXJsIjoiLiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiMwYTE4MmYiLCJ0aGVtZV9jb2xvciI6IiMwYTE4MmYifQ==">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #0a182f;
+            --primary-light: #1a2d4f;
+            --accent: #00d4aa;
+            --accent-dim: #00a386;
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --success: #00d4aa;
+            --bg: #0f1419;
+            --card: #161d27;
+            --card-hover: #1e2836;
+            --text: #e4e8f0;
+            --text-dim: #8a92a8;
+            --border: #2a3444;
+        }
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 400px;
+            background: radial-gradient(ellipse at top, rgba(0, 212, 170, 0.15), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 0 0 80px 0;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(10, 24, 47, 0.5);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), #00f2d2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+        
+        .menu-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .menu-btn:hover {
+            background: var(--card-hover);
+            border-color: var(--accent);
+        }
+        
+        .net-worth-card {
+            margin: 24px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 24px;
+            padding: 32px 24px;
+            border: 1px solid rgba(0, 212, 170, 0.2);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .net-worth-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(0, 212, 170, 0.15), transparent 70%);
+            border-radius: 50%;
+        }
+        
+        .net-worth-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .net-worth-amount {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: -2px;
+            line-height: 1;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 24px 20px;
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s backwards;
+        }
+        
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .stat-card:hover {
+            background: var(--card-hover);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: -1px;
+        }
+        
+        .income { color: var(--success); }
+        .expenses { color: var(--danger); }
+        .debts { color: var(--warning); }
+        
+        .section {
+            margin: 32px 20px;
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        .view-all {
+            font-size: 14px;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        
+        .view-all:hover {
+            color: var(--accent-dim);
+        }
+        
+        .transaction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .transaction-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .transaction-item:hover {
+            background: var(--card-hover);
+            border-color: var(--accent);
+        }
+        
+        .transaction-info {
+            flex: 1;
+        }
+        
+        .transaction-vendor {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .transaction-meta {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+        
+        .transaction-amount {
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            text-align: right;
+        }
+        
+        .transaction-amount.negative {
+            color: var(--danger);
+        }
+        
+        .transaction-amount.positive {
+            color: var(--success);
+        }
+        
+        .fab-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 200;
+        }
+        
+        .fab {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #00f2d2);
+            border: none;
+            color: var(--primary);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0, 212, 170, 0.4);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: fabBounce 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s backwards;
+        }
+        
+        @keyframes fabBounce {
+            0% {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1) rotate(10deg);
+            }
+            100% {
+                transform: scale(1) rotate(0);
+                opacity: 1;
+            }
+        }
+        
+        .fab:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 12px 32px rgba(0, 212, 170, 0.5);
+        }
+        
+        .fab:active {
+            transform: scale(0.95);
+        }
+        
+        .fab.secondary {
+            width: 48px;
+            height: 48px;
+            background: var(--card);
+            border: 2px solid var(--accent);
+            font-size: 20px;
+            color: var(--accent);
+            box-shadow: 0 4px 16px rgba(0, 212, 170, 0.2);
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: flex-end;
+            z-index: 300;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal {
+            background: var(--card);
+            border-radius: 24px 24px 0 0;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 28px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+        }
+        
+        .close-btn:hover {
+            color: var(--text);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        input, select {
+            width: 100%;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            color: var(--text);
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.2s ease;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--primary);
+        }
+        
+        .voice-input-group {
+            position: relative;
+        }
+        
+        .voice-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--accent);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            color: var(--primary);
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .voice-btn:hover {
+            background: #00f2d2;
+            transform: translateY(-50%) scale(1.05);
+        }
+        
+        .voice-btn.listening {
+            animation: pulse 1.5s infinite;
+            background: var(--danger);
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: translateY(-50%) scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-50%) scale(1.1);
+                opacity: 0.8;
+            }
+        }
+        
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent), #00f2d2);
+            border: none;
+            color: var(--primary);
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            font-family: 'Outfit', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 212, 170, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-dim);
+        }
+        
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .empty-state-text {
+            font-size: 16px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 80px;
+            left: 20px;
+            right: 20px;
+            background: var(--card);
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 212, 170, 0.3);
+            z-index: 400;
+            display: none;
+            animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .notification.active {
+            display: block;
+        }
+        
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .notification-title {
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        .notification-body {
+            margin-bottom: 16px;
+            color: var(--text-dim);
+        }
+        
+        .category-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        
+        .category-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Outfit', sans-serif;
+        }
+        
+        .category-btn:hover {
+            background: var(--primary);
+            border-color: var(--accent);
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                max-width: 100%;
+            }
+            
+            .net-worth-amount {
+                font-size: 40px;
+            }
+            
+            .stat-value {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>Budget Tracker</h1>
+                <button class="menu-btn" onclick="showSettings()">☰</button>
+            </div>
+        </header>
+        
+        <div class="net-worth-card">
+            <div class="net-worth-label">Net Worth</div>
+            <div class="net-worth-amount" id="netWorth">$0.00</div>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Income</div>
+                <div class="stat-value income" id="totalIncome">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Expenses</div>
+                <div class="stat-value expenses" id="totalExpenses">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Debts</div>
+                <div class="stat-value debts" id="totalDebts">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Transactions</div>
+                <div class="stat-value" id="totalTransactions" style="color: var(--accent);">0</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Recent Transactions</h2>
+                <a href="#" class="view-all" onclick="viewAllTransactions(); return false;">View All</a>
+            </div>
+            <div class="transaction-list" id="transactionList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">💸</div>
+                    <div class="empty-state-text">No transactions yet. Add your first one!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="fab-container">
+        <button class="fab secondary" onclick="voiceTransaction()" title="Voice Input">🎤</button>
+        <button class="fab" onclick="showAddTransaction()" title="Add Transaction">+</button>
+    </div>
+    
+    <!-- Add Transaction Modal -->
+    <div class="modal-overlay" id="addTransactionModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Transaction</h3>
+                <button class="close-btn" onclick="closeModal('addTransactionModal')">&times;</button>
+            </div>
+            <form onsubmit="addTransaction(event)">
+                <div class="form-group voice-input-group">
+                    <label>Vendor</label>
+                    <input type="text" id="vendor" placeholder="e.g., Starbucks" required>
+                    <button type="button" class="voice-btn" onclick="startVoiceInput('vendor')" id="voiceVendor">🎤</button>
+                </div>
+                <div class="form-group voice-input-group">
+                    <label>Amount</label>
+                    <input type="number" id="amount" placeholder="0.00" step="0.01" required>
+                    <button type="button" class="voice-btn" onclick="startVoiceInput('amount')" id="voiceAmount">🎤</button>
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="type" required>
+                        <option value="">Select type</option>
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                        <option value="debt">Debt Payment</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="category" required>
+                        <option value="">Select category</option>
+                        <option value="food">Food & Dining</option>
+                        <option value="shopping">Shopping</option>
+                        <option value="transport">Transportation</option>
+                        <option value="bills">Bills & Utilities</option>
+                        <option value="entertainment">Entertainment</option>
+                        <option value="health">Health & Fitness</option>
+                        <option value="salary">Salary</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="date" required>
+                </div>
+                <button type="submit" class="btn-primary">Add Transaction</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Categorization Notification -->
+    <div class="notification" id="categorizeNotification">
+        <div class="notification-header">
+            <span class="notification-title">🔔 New Transaction</span>
+            <button class="close-btn" onclick="closeNotification()" style="font-size: 20px;">&times;</button>
+        </div>
+        <div class="notification-body" id="notificationText">
+            Please categorize this transaction
+        </div>
+        <div class="category-buttons">
+            <button class="category-btn" onclick="quickCategory('food')">🍔 Food</button>
+            <button class="category-btn" onclick="quickCategory('shopping')">🛍️ Shopping</button>
+            <button class="category-btn" onclick="quickCategory('transport')">🚗 Transport</button>
+            <button class="category-btn" onclick="quickCategory('bills')">💡 Bills</button>
+            <button class="category-btn" onclick="quickCategory('entertainment')">🎬 Fun</button>
+            <button class="category-btn" onclick="quickCategory('other')">📦 Other</button>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize data
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+        let pendingTransaction = null;
+        
+        // Set default date to today
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+            updateDashboard();
+            
+            // Request notification permission
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        });
+        
+        // Voice Recognition Setup
+        let recognition = null;
+        let currentVoiceField = null;
+        
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+            
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                if (currentVoiceField) {
+                    // Clean up transcript for amount field
+                    if (currentVoiceField === 'amount') {
+                        const numberMatch = transcript.match(/[\d.]+/);
+                        if (numberMatch) {
+                            document.getElementById(currentVoiceField).value = numberMatch[0];
+                        }
+                    } else {
+                        document.getElementById(currentVoiceField).value = transcript;
+                    }
+                }
+                stopVoiceInput();
+            };
+            
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+                stopVoiceInput();
+            };
+            
+            recognition.onend = function() {
+                stopVoiceInput();
+            };
+        }
+        
+        function startVoiceInput(fieldId) {
+            if (!recognition) {
+                alert('Voice recognition is not supported in your browser. Please use Chrome or Edge.');
+                return;
+            }
+            
+            currentVoiceField = fieldId;
+            const btn = document.getElementById('voice' + fieldId.charAt(0).toUpperCase() + fieldId.slice(1));
+            btn.classList.add('listening');
+            recognition.start();
+        }
+        
+        function stopVoiceInput() {
+            if (recognition && currentVoiceField) {
+                const btn = document.getElementById('voice' + currentVoiceField.charAt(0).toUpperCase() + currentVoiceField.slice(1));
+                if (btn) btn.classList.remove('listening');
+                currentVoiceField = null;
+            }
+        }
+        
+        function voiceTransaction() {
+            if (!recognition) {
+                alert('Voice recognition is not supported in your browser. Please use Chrome or Edge on your Samsung device.');
+                return;
+            }
+            
+            // Show modal and focus on vendor field
+            showAddTransaction();
+            
+            // Start voice input for vendor after a brief delay
+            setTimeout(() => {
+                alert('Speak now: Say the vendor name, then the amount. For example: "Starbucks five dollars and fifty cents"');
+                startVoiceForTransaction();
+            }, 500);
+        }
+        
+        function startVoiceForTransaction() {
+            if (!recognition) return;
+            
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript.toLowerCase();
+                
+                // Try to extract vendor and amount
+                // Looking for patterns like "vendor amount" or "vendor dollar amount"
+                const words = transcript.split(' ');
+                
+                // Simple parsing: first word(s) before numbers = vendor
+                let vendorParts = [];
+                let amountParts = [];
+                let foundNumber = false;
+                
+                for (let word of words) {
+                    if (/\d/.test(word) || ['dollar', 'dollars', 'cent', 'cents'].includes(word)) {
+                        foundNumber = true;
+                        amountParts.push(word);
+                    } else if (!foundNumber) {
+                        vendorParts.push(word);
+                    }
+                }
+                
+                if (vendorParts.length > 0) {
+                    const vendor = vendorParts.join(' ');
+                    document.getElementById('vendor').value = vendor.charAt(0).toUpperCase() + vendor.slice(1);
+                }
+                
+                if (amountParts.length > 0) {
+                    const amountText = amountParts.join(' ');
+                    const amount = parseVoiceAmount(amountText);
+                    if (amount) {
+                        document.getElementById('amount').value = amount;
+                    }
+                }
+                
+                stopVoiceInput();
+            };
+            
+            recognition.start();
+        }
+        
+        function parseVoiceAmount(text) {
+            // Convert spoken numbers to digits
+            const numberWords = {
+                'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4,
+                'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9,
+                'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14,
+                'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19,
+                'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50,
+                'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90,
+                'hundred': 100, 'thousand': 1000
+            };
+            
+            // First try to find explicit numbers
+            const numberMatch = text.match(/[\d.]+/);
+            if (numberMatch) {
+                return parseFloat(numberMatch[0]);
+            }
+            
+            // Try to parse word numbers
+            let total = 0;
+            let current = 0;
+            const words = text.toLowerCase().split(/\s+/);
+            
+            for (let word of words) {
+                if (numberWords[word] !== undefined) {
+                    const value = numberWords[word];
+                    if (value >= 100) {
+                        current = current || 1;
+                        current *= value;
+                    } else {
+                        current += value;
+                    }
+                } else if (word === 'and' || word === 'dollar' || word === 'dollars') {
+                    continue;
+                } else if (word === 'cent' || word === 'cents') {
+                    total += current / 100;
+                    current = 0;
+                }
+            }
+            
+            total += current;
+            return total > 0 ? total.toFixed(2) : null;
+        }
+        
+        function showAddTransaction() {
+            document.getElementById('addTransactionModal').classList.add('active');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            // Reset form
+            if (modalId === 'addTransactionModal') {
+                document.querySelector('#addTransactionModal form').reset();
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('date').value = today;
+            }
+        }
+        
+        function addTransaction(event) {
+            event.preventDefault();
+            
+            const transaction = {
+                id: Date.now(),
+                vendor: document.getElementById('vendor').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                type: document.getElementById('type').value,
+                category: document.getElementById('category').value,
+                date: document.getElementById('date').value,
+                timestamp: new Date().toISOString()
+            };
+            
+            transactions.unshift(transaction);
+            saveTransactions();
+            closeModal('addTransactionModal');
+            
+            // Show notification
+            showCategorizeNotification(transaction);
+            
+            // Send browser notification if permitted
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('New Transaction Added', {
+                    body: `${transaction.vendor} - $${transaction.amount.toFixed(2)}`,
+                    icon: '💰',
+                    tag: 'transaction-' + transaction.id
+                });
+            }
+            
+            updateDashboard();
+        }
+        
+        function showCategorizeNotification(transaction) {
+            pendingTransaction = transaction;
+            const notification = document.getElementById('categorizeNotification');
+            const text = document.getElementById('notificationText');
+            text.textContent = `${transaction.vendor} - $${transaction.amount.toFixed(2)} has been added to ${transaction.category}. Change category?`;
+            notification.classList.add('active');
+            
+            // Auto-hide after 10 seconds
+            setTimeout(() => {
+                closeNotification();
+            }, 10000);
+        }
+        
+        function closeNotification() {
+            document.getElementById('categorizeNotification').classList.remove('active');
+            pendingTransaction = null;
+        }
+        
+        function quickCategory(category) {
+            if (pendingTransaction) {
+                const transaction = transactions.find(t => t.id === pendingTransaction.id);
+                if (transaction) {
+                    transaction.category = category;
+                    saveTransactions();
+                    updateDashboard();
+                }
+            }
+            closeNotification();
+        }
+        
+        function saveTransactions() {
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+        }
+        
+        function updateDashboard() {
+            // Calculate totals
+            let income = 0;
+            let expenses = 0;
+            let debts = 0;
+            
+            transactions.forEach(t => {
+                if (t.type === 'income') income += t.amount;
+                else if (t.type === 'expense') expenses += t.amount;
+                else if (t.type === 'debt') debts += t.amount;
+            });
+            
+            const netWorth = income - expenses - debts;
+            
+            // Update UI
+            document.getElementById('netWorth').textContent = formatCurrency(netWorth);
+            document.getElementById('totalIncome').textContent = formatCurrency(income);
+            document.getElementById('totalExpenses').textContent = formatCurrency(expenses);
+            document.getElementById('totalDebts').textContent = formatCurrency(debts);
+            document.getElementById('totalTransactions').textContent = transactions.length;
+            
+            // Update transaction list
+            const listContainer = document.getElementById('transactionList');
+            
+            if (transactions.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💸</div>
+                        <div class="empty-state-text">No transactions yet. Add your first one!</div>
+                    </div>
+                `;
+            } else {
+                const recentTransactions = transactions.slice(0, 5);
+                listContainer.innerHTML = recentTransactions.map(t => `
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-vendor">${getCategoryEmoji(t.category)} ${t.vendor}</div>
+                            <div class="transaction-meta">${t.category} • ${formatDate(t.date)}</div>
+                        </div>
+                        <div class="transaction-amount ${t.type === 'income' ? 'positive' : 'negative'}">
+                            ${t.type === 'income' ? '+' : '-'}${formatCurrency(t.amount)}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        function formatCurrency(amount) {
+            return '$' + Math.abs(amount).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+        
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            
+            if (date.toDateString() === today.toDateString()) {
+                return 'Today';
+            } else if (date.toDateString() === yesterday.toDateString()) {
+                return 'Yesterday';
+            } else {
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            }
+        }
+        
+        function getCategoryEmoji(category) {
+            const emojis = {
+                food: '🍔',
+                shopping: '🛍️',
+                transport: '🚗',
+                bills: '💡',
+                entertainment: '🎬',
+                health: '💪',
+                salary: '💰',
+                other: '📦'
+            };
+            return emojis[category] || '📦';
+        }
+        
+        function viewAllTransactions() {
+            alert('All Transactions view coming soon! For now, scroll down to see recent transactions.');
+        }
+        
+        function showSettings() {
+            alert('Settings coming soon! Your data is stored locally on your device.');
+        }
+        
+        // Close modals when clicking outside
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
